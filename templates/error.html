@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Event Desk</p>
+      <h1>{{ title }}</h1>
+      <p class="lede">{{ message }}</p>
+    </div>
+  </section>
+  {% if show_setup %}
+    <section class="panel">
+      <h2>Setup</h2>
+      <ol class="setup-list">
+        <li>Start MySQL on this computer.</li>
+        <li>Run <code>db/create_schema.sql</code>, then <code>db/initialize_data.sql</code>.</li>
+        <li>Set <code>MYSQL_USER</code> and <code>MYSQL_PASSWORD</code> if the local account is not root with an empty password.</li>
+        <li>Start the app again with <code>python app.py</code>.</li>
+      </ol>
+    </section>
+  {% else %}
+    <p><a class="btn btn-primary" href="{{ url_for('dashboard') }}">Back to the desk</a></p>
+  {% endif %}
+{% endblock %}
