@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Events{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Calendar</p>
+      <h1>Events</h1>
+      <p class="lede">Search by name or location, then open an event to edit it or see who is registered.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('event_new') }}">Add an event</a>
+  </section>
+
+  <form class="filters" method="get" action="{{ url_for('events') }}">
+    <label class="field">
+      <span>Search</span>
+      <input type="search" name="q" value="{{ q }}" placeholder="Name or location" maxlength="100">
+    </label>
+    <label class="field">
+      <span>Organizer</span>
+      <select name="organizer">
+        <option value="">All organizers</option>
+        {% for organizer in organizers %}
+          <option value="{{ organizer.OrganizerID }}" {% if organizer_id == organizer.OrganizerID %}selected{% endif %}>{{ organizer.OrganizerName }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <input type="hidden" name="sort" value="{{ sort }}">
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-ghost" href="{{ url_for('events') }}">Clear</a>
+    </div>
+  </form>
+
+  <p class="sort-row">
+    Sort by
+    <a href="{{ url_for('events', q=q, organizer=organizer_id or none, sort='date') }}" {% if sort == 'date' %}aria-current="true"{% endif %}>Date</a>
+    <a href="{{ url_for('events', q=q, organizer=organizer_id or none, sort='name') }}" {% if sort == 'name' %}aria-current="true"{% endif %}>Name</a>
+    <a href="{{ url_for('events', q=q, organizer=organizer_id or none, sort='location') }}" {% if sort == 'location' %}aria-current="true"{% endif %}>Location</a>
+  </p>
+
+  {% if events %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Event</th>
+            <th scope="col">Location</th>
+            <th scope="col">Organizer</th>
+            <th scope="col">Seats</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for event in events %}
+            <tr>
+              <td>{{ event.EventDate|long_date }}</td>
+              <td><a href="{{ url_for('event_detail', event_id=event.EventID) }}">{{ event.EventName }}</a></td>
+              <td>{{ event.Location }}</td>
+              <td>{{ event.OrganizerName }}</td>
+              <td class="seat-cell">
+                <div class="meter {% if event.ConfirmedCount >= event.Capacity %}is-full{% endif %}" style="--fill: {{ seat_percent(event.ConfirmedCount, event.Capacity) }}%">
+                  <span></span>
+                </div>
+                <span class="meta">{{ event.ConfirmedCount }} / {{ event.Capacity }}</span>
+              </td>
+              <td class="row-actions">
+                <a href="{{ url_for('event_edit', event_id=event.EventID) }}">Edit</a>
+                <form method="post" action="{{ url_for('event_delete', event_id=event.EventID) }}" data-confirm="Delete {{ event.EventName }}? This cannot be undone.">
+                  {% include "_csrf.html" %}
+                  <button type="submit" class="btn-link">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No events match that search.</p>
+  {% endif %}
+{% endblock %}

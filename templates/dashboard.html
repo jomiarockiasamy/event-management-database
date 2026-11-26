@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Desk{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">{{ today.strftime("%A, %B") }} {{ today.day }}</p>
+      <h1>What is coming up</h1>
+      <p class="lede">Organizers, events, attendees, and the registrations that connect them.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('event_new') }}">Add an event</a>
+  </section>
+
+  <section class="stat-row" aria-label="Record counts">
+    <a class="stat" href="{{ url_for('events') }}">
+      <strong>{{ counts.Events }}</strong>
+      <span>Events</span>
+    </a>
+    <a class="stat" href="{{ url_for('organizers') }}">
+      <strong>{{ counts.Organizers }}</strong>
+      <span>Organizers</span>
+    </a>
+    <a class="stat" href="{{ url_for('attendees') }}">
+      <strong>{{ counts.Attendees }}</strong>
+      <span>Attendees</span>
+    </a>
+    <a class="stat" href="{{ url_for('registrations') }}">
+      <strong>{{ counts.Registrations }}</strong>
+      <span>Registrations</span>
+    </a>
+  </section>
+
+  <div class="section-head">
+    <h2>Upcoming</h2>
+    <a href="{{ url_for('events') }}">All events</a>
+  </div>
+  {% if upcoming %}
+    <section class="ticket-grid">
+      {% for event in upcoming %}
+        <article class="ticket">
+          <div class="ticket-date">
+            <span>{{ event.EventDate|month_abbr }}</span>
+            <strong>{{ event.EventDate|day_num }}</strong>
+          </div>
+          <div class="ticket-body">
+            <h3><a href="{{ url_for('event_detail', event_id=event.EventID) }}">{{ event.EventName }}</a></h3>
+            <p>{{ event.Location }}</p>
+            <p class="meta">{{ event.OrganizerName }}</p>
+            <div class="meter {% if event.ConfirmedCount >= event.Capacity %}is-full{% endif %}" style="--fill: {{ seat_percent(event.ConfirmedCount, event.Capacity) }}%">
+              <span></span>
+            </div>
+            <p class="meta">{{ event.ConfirmedCount }} confirmed · {{ seats_open(event.ConfirmedCount, event.Capacity) }} open</p>
+          </div>
+        </article>
+      {% endfor %}
+    </section>
+  {% else %}
+    <p class="empty">No upcoming events. The calendar is clear.</p>
+  {% endif %}
+
+  <div class="section-head">
+    <h2>Latest registrations</h2>
+    <a href="{{ url_for('registration_new') }}">Register an attendee</a>
+  </div>
+  {% if latest %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Attendee</th>
+            <th scope="col">Event</th>
+            <th scope="col">Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in latest %}
+            <tr>
+              <td>{{ row.RegistrationDate|long_date }}</td>
+              <td>{{ row.FirstName }} {{ row.LastName }}</td>
+              <td>{{ row.EventName }}</td>
+              <td><span class="badge badge-{{ row.Status|lower }}">{{ row.Status }}</span></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No one is registered yet.</p>
+  {% endif %}
+{% endblock %}

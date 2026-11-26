@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}{{ event.EventName }}{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">{{ event.OrganizerName }}</p>
+      <h1>{{ event.EventName }}</h1>
+      <p class="lede">{{ event.Location }}</p>
+    </div>
+    <div class="head-actions">
+      <a class="btn btn-primary" href="{{ url_for('registration_new', event=event.EventID) }}">Register an attendee</a>
+      <a class="btn btn-ghost" href="{{ url_for('event_edit', event_id=event.EventID) }}">Edit</a>
+      <form method="post" action="{{ url_for('event_delete', event_id=event.EventID) }}" data-confirm="Delete {{ event.EventName }}? This cannot be undone.">
+        {% include "_csrf.html" %}
+        <button class="btn btn-danger" type="submit">Delete</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="detail-grid">
+    <dl class="facts">
+      <div>
+        <dt>Date</dt>
+        <dd>{{ event.EventDate|long_date }}</dd>
+      </div>
+      <div>
+        <dt>Location</dt>
+        <dd>{{ event.Location }}</dd>
+      </div>
+      <div>
+        <dt>Organizer</dt>
+        <dd>{{ event.OrganizerName }}<br><span class="meta">{{ event.OrganizerEmail }}</span></dd>
+      </div>
+      <div>
+        <dt>Confirmed seats</dt>
+        <dd>{{ event.ConfirmedCount }} of {{ event.Capacity }}</dd>
+      </div>
+    </dl>
+    <div class="panel seat-panel">
+      <p class="meta">Open seats</p>
+      <p class="seat-count">{{ seats_open(event.ConfirmedCount, event.Capacity) }}</p>
+      <div class="meter {% if event.ConfirmedCount >= event.Capacity %}is-full{% endif %}" style="--fill: {{ seat_percent(event.ConfirmedCount, event.Capacity) }}%">
+        <span></span>
+      </div>
+      <p class="meta">Waitlisted and cancelled registrations do not use a seat.</p>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Registrations</h2>
+  </div>
+  {% if registrations %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Attendee</th>
+            <th scope="col">Email</th>
+            <th scope="col">Registered</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in registrations %}
+            <tr id="registration-{{ row.RegistrationID }}">
+              <td><a href="{{ url_for('attendee_edit', attendee_id=row.AttendeeID) }}">{{ row.FirstName }} {{ row.LastName }}</a></td>
+              <td>{{ row.Email }}</td>
+              <td>{{ row.RegistrationDate|long_date }}</td>
+              <td>
+                <form class="inline-form" method="post" action="{{ url_for('registration_status', registration_id=row.RegistrationID) }}">
+                  {% include "_csrf.html" %}
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <select name="Status" aria-label="Status for {{ row.FirstName }} {{ row.LastName }}">
+                    {% for status in statuses %}
+                      <option value="{{ status }}" {% if status == row.Status %}selected{% endif %}>{{ status }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-small" type="submit">Update</button>
+                </form>
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('registration_delete', registration_id=row.RegistrationID) }}" data-confirm="Remove {{ row.FirstName }} {{ row.LastName }} from this event?">
+                  {% include "_csrf.html" %}
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button class="btn-link" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No one is registered for this event yet.</p>
+  {% endif %}
+{% endblock %}

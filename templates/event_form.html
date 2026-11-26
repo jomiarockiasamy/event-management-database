@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Events</p>
+      <h1>{{ title }}</h1>
+      <p class="lede">Every field is stored. An event must belong to an organizer.</p>
+    </div>
+  </section>
+
+  {% if not organizers %}
+    <p class="empty">Add an organizer before creating an event. <a href="{{ url_for('organizer_new') }}">Add an organizer</a></p>
+  {% else %}
+    <form class="panel form-card" method="post" action="{{ form_action }}">
+      {% include "_csrf.html" %}
+      {% if errors.form %}<p class="form-error">{{ errors.form }}</p>{% endif %}
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Event name</span>
+          <input name="EventName" required maxlength="150" value="{{ form.EventName }}" autocomplete="off">
+          <small class="field-error">{{ errors.EventName }}</small>
+        </label>
+        <label class="field">
+          <span>Date</span>
+          <input type="date" name="EventDate" required value="{{ form.EventDate }}">
+          <small class="field-error">{{ errors.EventDate }}</small>
+        </label>
+        <label class="field">
+          <span>Capacity</span>
+          <input type="number" name="Capacity" required min="1" max="100000" inputmode="numeric" value="{{ form.Capacity }}">
+          <small class="field-error">{{ errors.Capacity }}</small>
+        </label>
+        <label class="field field-wide">
+          <span>Location</span>
+          <input name="Location" required maxlength="150" value="{{ form.Location }}" autocomplete="off">
+          <small class="field-error">{{ errors.Location }}</small>
+        </label>
+        <label class="field field-wide">
+          <span>Organizer</span>
+          <select name="OrganizerID" required>
+            <option value="">Choose an organizer</option>
+            {% for organizer in organizers %}
+              <option value="{{ organizer.OrganizerID }}" {% if form.OrganizerID == organizer.OrganizerID|string %}selected{% endif %}>{{ organizer.OrganizerName }}</option>
+            {% endfor %}
+          </select>
+          <small class="field-error">{{ errors.OrganizerID }}</small>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+        <a class="btn btn-ghost" href="{{ url_for('events') }}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}
