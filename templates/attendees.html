@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Attendees{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Guests</p>
+      <h1>Attendees</h1>
+      <p class="lede">Attendees can register for more than one event. The registration list is what ties a person to each event.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('attendee_new') }}">Add an attendee</a>
+  </section>
+
+  <form class="filters" method="get" action="{{ url_for('attendees') }}">
+    <label class="field grow">
+      <span>Search</span>
+      <input type="search" name="q" value="{{ q }}" placeholder="Name or email" maxlength="100">
+    </label>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-ghost" href="{{ url_for('attendees') }}">Clear</a>
+    </div>
+  </form>
+
+  {% if attendees %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Registrations</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for attendee in attendees %}
+            <tr>
+              <td><a href="{{ url_for('attendee_edit', attendee_id=attendee.AttendeeID) }}">{{ attendee.LastName }}, {{ attendee.FirstName }}</a></td>
+              <td>{{ attendee.Email }}</td>
+              <td>{{ attendee.RegistrationCount }}</td>
+              <td class="row-actions">
+                <a href="{{ url_for('attendee_edit', attendee_id=attendee.AttendeeID) }}">Edit</a>
+                <form method="post" action="{{ url_for('attendee_delete', attendee_id=attendee.AttendeeID) }}" data-confirm="Delete {{ attendee.FirstName }} {{ attendee.LastName }}?">
+                  {% include "_csrf.html" %}
+                  <button class="btn-link" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No attendees match that search.</p>
+  {% endif %}
+{% endblock %}

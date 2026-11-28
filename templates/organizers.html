@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}Organizers{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Hosts</p>
+      <h1>Organizers</h1>
+      <p class="lede">Each organizer can host more than one event. An organizer with events cannot be deleted until those events are moved or removed.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('organizer_new') }}">Add an organizer</a>
+  </section>
+
+  <form class="filters" method="get" action="{{ url_for('organizers') }}">
+    <label class="field grow">
+      <span>Search</span>
+      <input type="search" name="q" value="{{ q }}" placeholder="Name or email" maxlength="100">
+    </label>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-ghost" href="{{ url_for('organizers') }}">Clear</a>
+    </div>
+  </form>
+
+  {% if organizers %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Name</th>
+            <th scope="col">Email</th>
+            <th scope="col">Phone</th>
+            <th scope="col">Events</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for organizer in organizers %}
+            <tr>
+              <td><a href="{{ url_for('organizer_edit', organizer_id=organizer.OrganizerID) }}">{{ organizer.OrganizerName }}</a></td>
+              <td>{{ organizer.Email }}</td>
+              <td>{{ organizer.PhoneNumber }}</td>
+              <td>{{ organizer.EventCount }}</td>
+              <td class="row-actions">
+                <a href="{{ url_for('organizer_edit', organizer_id=organizer.OrganizerID) }}">Edit</a>
+                <form method="post" action="{{ url_for('organizer_delete', organizer_id=organizer.OrganizerID) }}" data-confirm="Delete {{ organizer.OrganizerName }}?">
+                  {% include "_csrf.html" %}
+                  <button class="btn-link" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No organizers match that search.</p>
+  {% endif %}
+{% endblock %}

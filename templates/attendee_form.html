@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Attendees</p>
+      <h1>{{ title }}</h1>
+      <p class="lede">Email has to be unique. Two attendees cannot share one address.</p>
+    </div>
+  </section>
+
+  <form class="panel form-card" method="post" action="{{ form_action }}">
+    {% include "_csrf.html" %}
+    {% if errors.form %}<p class="form-error">{{ errors.form }}</p>{% endif %}
+    <div class="form-grid">
+      <label class="field">
+        <span>First name</span>
+        <input name="FirstName" required maxlength="60" value="{{ form.FirstName }}" autocomplete="given-name">
+        <small class="field-error">{{ errors.FirstName }}</small>
+      </label>
+      <label class="field">
+        <span>Last name</span>
+        <input name="LastName" required maxlength="60" value="{{ form.LastName }}" autocomplete="family-name">
+        <small class="field-error">{{ errors.LastName }}</small>
+      </label>
+      <label class="field field-wide">
+        <span>Email</span>
+        <input type="email" name="Email" required maxlength="120" value="{{ form.Email }}" autocomplete="off">
+        <small class="field-error">{{ errors.Email }}</small>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('attendees') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

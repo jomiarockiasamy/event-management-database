@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Organizers</p>
+      <h1>{{ title }}</h1>
+      <p class="lede">Name, email, and phone are all required.</p>
+    </div>
+  </section>
+
+  <form class="panel form-card" method="post" action="{{ form_action }}">
+    {% include "_csrf.html" %}
+    {% if errors.form %}<p class="form-error">{{ errors.form }}</p>{% endif %}
+    <div class="form-grid">
+      <label class="field field-wide">
+        <span>Name</span>
+        <input name="OrganizerName" required maxlength="100" value="{{ form.OrganizerName }}" autocomplete="organization">
+        <small class="field-error">{{ errors.OrganizerName }}</small>
+      </label>
+      <label class="field">
+        <span>Email</span>
+        <input type="email" name="Email" required maxlength="120" value="{{ form.Email }}" autocomplete="off">
+        <small class="field-error">{{ errors.Email }}</small>
+      </label>
+      <label class="field">
+        <span>Phone</span>
+        <input type="tel" name="PhoneNumber" required maxlength="20" value="{{ form.PhoneNumber }}" autocomplete="tel">
+        <small class="field-error">{{ errors.PhoneNumber }}</small>
+      </label>
+    </div>
+    <div class="form-actions">
+      <button class="btn btn-primary" type="submit">{{ submit_label }}</button>
+      <a class="btn btn-ghost" href="{{ url_for('organizers') }}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
