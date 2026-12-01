@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block title %}Register an attendee{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Registrations</p>
+      <h1>Register an attendee</h1>
+      <p class="lede">Confirmed seats stop at the event capacity. Waitlisted and cancelled rows can still be saved.</p>
+    </div>
+  </section>
+
+  {% if not events or not attendees %}
+    <p class="empty">
+      {% if not events %}Add an event before registering someone.{% endif %}
+      {% if not attendees %}Add an attendee before registering someone.{% endif %}
+    </p>
+  {% else %}
+    <form class="panel form-card" method="post" action="{{ url_for('registration_new') }}">
+      {% include "_csrf.html" %}
+      {% if errors.form %}<p class="form-error">{{ errors.form }}</p>{% endif %}
+      <div class="form-grid">
+        <label class="field field-wide">
+          <span>Event</span>
+          <select name="EventID" required data-availability>
+            <option value="">Choose an event</option>
+            {% for event in events %}
+              <option value="{{ event.EventID }}" {% if form.EventID == event.EventID|string %}selected{% endif %}>
+                {{ event.EventName }} · {{ event.EventDate|long_date }}
+              </option>
+            {% endfor %}
+          </select>
+          <small class="field-error">{{ errors.EventID }}</small>
+          <small class="availability-note" data-availability-note aria-live="polite"></small>
+        </label>
+        <label class="field field-wide">
+          <span>Attendee</span>
+          <select name="AttendeeID" required>
+            <option value="">Choose an attendee</option>
+            {% for attendee in attendees %}
+              <option value="{{ attendee.AttendeeID }}" {% if form.AttendeeID == attendee.AttendeeID|string %}selected{% endif %}>
+                {{ attendee.LastName }}, {{ attendee.FirstName }} — {{ attendee.Email }}
+              </option>
+            {% endfor %}
+          </select>
+          <small class="field-error">{{ errors.AttendeeID }}</small>
+        </label>
+        <label class="field">
+          <span>Registration date</span>
+          <input type="date" name="RegistrationDate" required value="{{ form.RegistrationDate }}">
+          <small class="field-error">{{ errors.RegistrationDate }}</small>
+        </label>
+        <label class="field">
+          <span>Status</span>
+          <select name="Status" required>
+            {% for status in statuses %}
+              <option value="{{ status }}" {% if form.Status == status %}selected{% endif %}>{{ status }}</option>
+            {% endfor %}
+          </select>
+          <small class="field-error">{{ errors.Status }}</small>
+        </label>
+      </div>
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit">Save registration</button>
+        <a class="btn btn-ghost" href="{{ url_for('registrations') }}">Cancel</a>
+      </div>
+    </form>
+  {% endif %}
+{% endblock %}

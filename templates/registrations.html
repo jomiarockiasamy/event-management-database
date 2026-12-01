@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Registrations{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <div>
+      <p class="kicker">Attendance</p>
+      <h1>Registrations</h1>
+      <p class="lede">A registration connects one attendee to one event. The same pair cannot be entered twice.</p>
+    </div>
+    <a class="btn btn-primary" href="{{ url_for('registration_new') }}">Register an attendee</a>
+  </section>
+
+  <form class="filters" method="get" action="{{ url_for('registrations') }}">
+    <label class="field">
+      <span>Search</span>
+      <input type="search" name="q" value="{{ q }}" placeholder="Attendee or event" maxlength="100">
+    </label>
+    <label class="field">
+      <span>Event</span>
+      <select name="event">
+        <option value="">All events</option>
+        {% for event in events %}
+          <option value="{{ event.EventID }}" {% if event_id == event.EventID %}selected{% endif %}>{{ event.EventName }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="field">
+      <span>Status</span>
+      <select name="status">
+        <option value="">Any status</option>
+        {% for item in statuses %}
+          <option value="{{ item }}" {% if status == item %}selected{% endif %}>{{ item }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="filter-actions">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-ghost" href="{{ url_for('registrations') }}">Clear</a>
+    </div>
+  </form>
+
+  {% if registrations %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Date</th>
+            <th scope="col">Attendee</th>
+            <th scope="col">Event</th>
+            <th scope="col">Status</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in registrations %}
+            <tr id="registration-{{ row.RegistrationID }}">
+              <td>{{ row.RegistrationDate|long_date }}</td>
+              <td><a href="{{ url_for('attendee_edit', attendee_id=row.AttendeeID) }}">{{ row.FirstName }} {{ row.LastName }}</a></td>
+              <td><a href="{{ url_for('event_detail', event_id=row.EventID) }}">{{ row.EventName }}</a></td>
+              <td>
+                <form class="inline-form" method="post" action="{{ url_for('registration_status', registration_id=row.RegistrationID) }}">
+                  {% include "_csrf.html" %}
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <select name="Status" aria-label="Status for {{ row.FirstName }} {{ row.LastName }}">
+                    {% for item in statuses %}
+                      <option value="{{ item }}" {% if item == row.Status %}selected{% endif %}>{{ item }}</option>
+                    {% endfor %}
+                  </select>
+                  <button class="btn btn-small" type="submit">Update</button>
+                </form>
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('registration_delete', registration_id=row.RegistrationID) }}" data-confirm="Delete this registration?">
+                  {% include "_csrf.html" %}
+                  <input type="hidden" name="next" value="{{ request.full_path }}">
+                  <button class="btn-link" type="submit">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">No registrations match that search.</p>
+  {% endif %}
+{% endblock %}
